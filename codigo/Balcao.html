@@ -358,9 +358,11 @@ footer { max-width:1280px; margin:0 auto; padding:0 var(--gutter) 32px; text-ali
   var S = { multi: false, grupo: [], histTodo: {}, mod: "req", turma: null, aluno: null, semana: null, espaco: null, reservas: [], ocupado: false, dataAtiv: null, horaAtiv: "" };
   var alunoPorId = {}, profPorId = {}, reqPorId = {};
 
+  var TIPOS_ESPACO = ["Realização de testes das disciplinas nos computadores","Colaboração entre os professores das diferentes disciplinas e a biblioteca","Palestras por entidades externas","Realização de aulas pelos professores das diferentes disciplinas","Outros"];
   var ICONES = {
     "Usar computadores": '<path d="M3 5h18v11H3z"/><path d="M8 20h8M12 16v4"/>',
     "Estudar": '<path d="M4 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-7a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7z"/>',
+    "Ler": '<path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M4 19a2 2 0 0 1 2-2h12"/><path d="M9 7h6M9 10h4"/>',
     "Jogar": '<rect x="3" y="8" width="18" height="10" rx="4"/><path d="M8 11v4M6 13h4M15.5 12h.01M17.5 14h.01"/>',
     "Fazer desenhos": '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
     "Fazer trabalhos de grupo": '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M15 14.5c2.5 0 5 1.5 5 4.5"/>',
@@ -1002,14 +1004,18 @@ footer { max-width:1280px; margin:0 auto; padding:0 var(--gutter) 32px; text-ali
     abrirJanela('<h2>' + (data < D.hoje ? 'Registar uso passado do espaço' : 'Reservar o espaço') + '</h2><p><b>' + esc(nomeDia(data)) + '</b> · ' + esc(nomeTempo(tempo)) + '</p>' +
       '<label class="campo"><span class="label-xs">Professor</span><select id="rProf"><option value="">— escolha —</option>' + profs + '</select></label>' +
       '<label class="campo"><span class="label-xs">Turma (opcional)</span><select id="rTurma"><option value="">—</option>' + turmas + '</select></label>' +
-      '<label class="campo"><span class="label-xs">O que vão fazer / tipo de atividade</span><textarea id="rFin" maxlength="500"></textarea></label>' +
+      '<label class="campo"><span class="label-xs">Tipo de atividade</span><select id="rTipo"><option value="">— escolha —</option>' + TIPOS_ESPACO.map(function (t) { return '<option>' + esc(t) + '</option>'; }).join("") + '</select></label>' +
+      '<label class="campo"><span class="label-xs" id="rFinLab">Pormenores (opcional)</span><textarea id="rFin" maxlength="400"></textarea></label>' +
       '<label class="campo"><span class="label-xs">Repetir</span><select id="rRep"><option value="1">Só neste dia</option><option value="4">Todas as semanas, durante 4 semanas</option><option value="8">Todas as semanas, durante 8 semanas</option><option value="12">Todas as semanas, durante 12 semanas</option><option value="20">Todas as semanas, durante 20 semanas</option><option value="36">Todas as semanas, durante 36 semanas (ano letivo)</option></select></label>' +
       '<div class="fim"><button class="btn" type="button" data-fechar>Cancelar</button><button class="btn btn-pri" type="button" id="rOk">Reservar</button></div>');
     $("rProf").focus();
+    $("rTipo").addEventListener("change", function () { $("rFinLab").textContent = this.value === "Outros" ? "Que atividade? (obrigatório)" : "Pormenores (opcional)"; });
     $("rOk").addEventListener("click", function () {
-      var o = { data: data, tempo: tempo, espaco: S.espaco || "", professor: $("rProf").value, turma: $("rTurma").value, finalidade: $("rFin").value.trim(), semanas: $("rRep").value };
+      var tipo = $("rTipo").value, det = $("rFin").value.trim();
+      var o = { data: data, tempo: tempo, espaco: S.espaco || "", professor: $("rProf").value, turma: $("rTurma").value, finalidade: tipo + (det ? " — " + det : ""), semanas: $("rRep").value };
       if (!o.professor) { toast("Escolha o professor.", true); return; }
-      if (!o.finalidade) { toast("Escreva o que vão fazer.", true); $("rFin").focus(); return; }
+      if (!tipo) { toast("Escolha o tipo de atividade.", true); $("rTipo").focus(); return; }
+      if (tipo === "Outros" && !det) { toast("Escreva que atividade vão fazer.", true); $("rFin").focus(); return; }
       ocupar($("rOk"), api("criarReserva", o).then(function (res) {
         var fimSem = somaIso(S.semana, 6);
         res.criadas.forEach(function (r) { if (r[1] >= S.semana && r[1] <= fimSem) S.reservas.push(r); });
