@@ -585,7 +585,7 @@ function inicializarBaseDeDadosCompleta() {
 // Requisições domiciliárias, atividade na biblioteca e reserva do espaço.
 // Escreve nas mesmas folhas que o painel lê, pela mesma ordem de colunas.
 // ===========================================================================
-const ATIVIDADES = ["Usar computadores", "Estudar", "Jogar", "Fazer desenhos", "Fazer trabalhos de grupo", "Conviver na biblioteca"];
+const ATIVIDADES = ["Usar computadores", "Estudar", "Ler", "Jogar", "Fazer desenhos", "Fazer trabalhos de grupo", "Conviver na biblioteca"];
 const DIAS_EMPRESTIMO = 15;
 const DIAS_PRORROGACAO = 5;
 const MAX_PRORROGACOES = 3;    // até três pedidos de prorrogação, de 5 dias cada
